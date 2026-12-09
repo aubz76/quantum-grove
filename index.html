@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Quantum Grove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Karla:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#f3f6ef; --bg2:#e7efe0; --panel:#ffffff; --panel2:#eef4e8;
+    --ink:#1c2b1e; --muted:#526354; --line:#c9d8c2;
+    --accent:#2f6b3a; --accent-ink:#ffffff; --accent2:#c98a1b; --accent3:#3a7ca5;
+    --chip:#e3edda; --focus:#b56a00; --canvas-bg:#101c13;
+    --shadow:0 10px 30px rgba(28,60,32,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1a12; --bg2:#132217; --panel:#18271c; --panel2:#1d2f22;
+      --ink:#eaf2e6; --muted:#a9bda6; --line:#33503a;
+      --accent:#7bc47f; --accent-ink:#0f1f13; --accent2:#e8b34b; --accent3:#7db8dd;
+      --chip:#243a29; --focus:#ffc266; --canvas-bg:#0a120c;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Karla",system-ui,sans-serif;line-height:1.55;font-size:17px}
+  h1,h2,h3{font-family:"Newsreader",Georgia,serif;line-height:1.08;margin:0}
+  a{color:var(--accent)}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  /* Hero */
+  .hero{padding:44px 0 8px}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  .hero h1{font-size:clamp(2.6rem,6vw,4.4rem);font-weight:700;letter-spacing:-.01em}
+  .hero h1 em{color:var(--accent);font-style:italic}
+  .lede{font-size:1.18rem;color:var(--muted);max-width:34em;margin:16px 0 0}
+  .mission{margin-top:22px;border-top:2px solid var(--accent);padding-top:16px;max-width:36em}
+  .mission p{margin:0;font-size:1.02rem}
+  .mission strong{color:var(--accent)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;cursor:pointer;text-decoration:none;min-height:44px}
+  .btn.secondary{background:transparent;color:var(--accent)}
+  .btn.small{padding:7px 14px;font-size:.95rem}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn svg{width:18px;height:18px;flex:none}
+  /* Canopy illustration card */
+  .canopy{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+  .canopy svg{display:block;width:100%;height:auto}
+  .canopy figcaption{color:var(--muted);font-size:.92rem;padding:8px 4px 2px}
+  /* Nav */
+  nav.quick{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 4px}
+  nav.quick a{background:var(--chip);color:var(--ink);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+  nav.quick a:hover{text-decoration:underline}
+  /* Music bar */
+  .music{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .music h2{font-size:1.45rem}
+  .music p{margin:4px 0 0;color:var(--muted);max-width:38em}
+  .music-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .icon-btn{width:52px;height:52px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .icon-btn svg{width:22px;height:22px}
+  .icon-btn.ghost{background:transparent;color:var(--accent)}
+  .vol{display:flex;align-items:center;gap:8px;font-weight:700}
+  input[type=range]{accent-color:var(--accent);min-height:44px}
+  .status{font-size:.92rem;color:var(--muted);font-weight:700}
+  /* Sections */
+  section{padding:36px 0 6px}
+  .sec-head{max-width:44em}
+  .sec-head h2{font-size:clamp(1.8rem,4vw,2.5rem)}
+  .sec-head p{color:var(--muted);margin:10px 0 0}
+  /* Workshop */
+  .workshop{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;margin-top:20px;align-items:start}
+  .canvas-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+  canvas#stage{display:block;width:100%;height:auto;border-radius:12px;background:var(--canvas-bg)}
+  .canvas-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 2px 0}
+  .canvas-foot .status{max-width:26em}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  .panel h3{font-size:1.25rem;margin-bottom:12px}
+  .field{margin-bottom:16px}
+  .field label,.field legend{font-weight:800;display:block;margin-bottom:6px;font-size:.98rem}
+  .field .hint{font-size:.88rem;color:var(--muted);margin-top:4px}
+  select,input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+  fieldset{border:0;padding:0;margin:0 0 16px}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px}
+  .swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+  .swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+  .color-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .color-row label{font-size:.88rem}
+  input[type=color]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:4px;cursor:pointer}
+  .range-row{display:flex;align-items:center;gap:10px}
+  .range-row output{font-weight:800;min-width:2.2em;text-align:right}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px}
+  /* Save */
+  .save-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px;align-items:start}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:12px}
+  .gallery figure{margin:0}
+  .gallery button{padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:none;cursor:pointer;width:100%}
+  .gallery img{display:block;width:100%;height:auto}
+  .gallery figcaption{font-size:.85rem;font-weight:700;padding:6px 2px 0;color:var(--muted);text-align:left}
+  .empty-note{color:var(--muted);border:1.5px dashed var(--line);border-radius:12px;padding:14px}
+  .limit-note{background:var(--panel2);border-radius:12px;padding:14px 16px;margin-top:14px}
+  .limit-note p{margin:0}
+  /* Board */
+  .board{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+  .board-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .board h3{font-size:1.3rem;margin-bottom:8px}
+  .board ul{margin:8px 0 0;padding-left:20px}
+  .board li{margin-bottom:6px}
+  .tag{display:inline-block;background:var(--chip);font-weight:800;font-size:.85rem;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+  /* About */
+  .about-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:20px;align-items:start}
+  .about-grid ul{margin:8px 0 0;padding-left:20px}
+  .about-grid li{margin-bottom:6px}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:.95rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  @media (max-width:860px){
+    .hero-grid,.workshop,.save-grid,.board-grid,.about-grid{grid-template-columns:1fr}
+    .hero{padding-top:28px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1>Welcome to <em>Quantum Grove</em></h1>
+        <p class="lede">A small, open clearing on the web — a place to arrive, listen, and make something geometric and beautiful, together or on your own.</p>
+        <div class="mission">
+          <p><strong>Our mission:</strong> Quantum Grove is a shared space for creativity, sound, and collaboration. Anyone can walk in, no account and no permission needed. What grows here belongs to the people who grow it — the code is open source, and the grove grows at the pace of its community.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn" href="#workshop">Start making a pattern</a>
+          <a class="btn secondary" href="#board">Visit the notice board</a>
+        </div>
+      </div>
+      <figure class="canopy" style="margin:0">
+        <svg viewBox="0 0 400 300" role="img" aria-label="A stylised grove canopy made of overlapping geometric circles and leaves in greens and gold">
+          <rect x="0" y="0" width="400" height="300" rx="10" fill="#12291a"/>
+          <circle cx="200" cy="130" r="95" fill="none" stroke="#7bc47f" stroke-width="2" opacity=".55"/>
+          <circle cx="200" cy="130" r="65" fill="none" stroke="#e8b34b" stroke-width="2" opacity=".7"/>
+          <circle cx="200" cy="130" r="36" fill="none" stroke="#7db8dd" stroke-width="2" opacity=".7"/>
+          <g fill="#3f7d4a">
+            <circle cx="90" cy="90" r="42"/><circle cx="310" cy="90" r="42"/><circle cx="130" cy="55" r="30"/><circle cx="270" cy="55" r="30"/>
+            <circle cx="70" cy="160" r="30"/><circle cx="330" cy="160" r="30"/>
+          </g>
+          <g fill="#57a065">
+            <circle cx="120" cy="110" r="26"/><circle cx="280" cy="110" r="26"/><circle cx="200" cy="70" r="26"/>
+          </g>
+          <circle cx="200" cy="130" r="14" fill="#e8b34b"/>
+          <path d="M192 300 L196 215 L204 215 L208 300 Z" fill="#6b4a2a"/>
+          <path d="M150 300 L170 245 L180 248 L168 300 Z" fill="#54391f"/>
+          <path d="M232 300 L230 248 L240 245 L250 300 Z" fill="#54391f"/>
+          <g fill="#e8b34b"><circle cx="60" cy="240" r="3"/><circle cx="110" cy="265" r="3"/><circle cx="300" cy="255" r="3"/><circle cx="345" cy="230" r="3"/><circle cx="200" cy="255" r="3"/></g>
+        </svg>
+        <figcaption>The grove mark: rings within rings, like the patterns you can grow in the workshop below.</figcaption>
+      </figure>
+    </div>
+
+    <nav class="quick" aria-label="On this page">
+      <a href="#listen">Listen</a>
+      <a href="#workshop">Pattern workshop</a>
+      <a href="#save">Save &amp; share</a>
+      <a href="#board">Notice board</a>
+      <a href="#about">About &amp; next steps</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- MUSIC -->
+  <div class="music" id="listen">
+    <div>
+      <h2>Grove ambience</h2>
+      <p>A gentle, calming generative soundscape, made live in your browser from soft synth tones — no recordings, no one else's music. It only plays when you press play. Nothing starts on its own.</p>
+      <p class="status" id="musicStatus" role="status">Sound is off. Press play whenever you're ready.</p>
+    </div>
+    <div class="music-controls">
+      <button class="icon-btn" id="playBtn" aria-label="Play grove ambience" aria-pressed="false">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <button class="icon-btn ghost" id="muteBtn" aria-label="Mute ambience" aria-pressed="false">
+        <svg id="volIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15z"/></svg>
+        <svg id="muteIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M3 9v6h4l5 4V5L7 9H3zm14.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>
+      </button>
+      <label class="vol">Volume
+        <input type="range" id="volSlider" min="0" max="100" value="55" aria-label="Ambience volume">
+      </label>
+    </div>
+  </div>
+
+  <!-- WORKSHOP -->
+  <section id="workshop" aria-labelledby="workshop-h">
+    <div class="sec-head">
+      <h2 id="workshop-h">The pattern workshop</h2>
+      <p>Pick a shape, choose your colours, and turn the dials. Your pattern redraws itself as you go — there are no wrong answers here, only ones you like more. Try “Surprise me” for a random starting point.</p>
+    </div>
+    <div class="workshop">
+      <div class="canvas-card">
+        <canvas id="stage" width="900" height="900" role="img" aria-label="Your geometric pattern, drawn from the current workshop settings"></canvas>
+        <div class="canvas-foot">
+          <span class="status" id="patternDesc">A ring pattern, ready to change.</span>
+          <div class="btn-row">
+            <button class="btn small secondary" id="randomBtn" type="button">Surprise me</button>
+            <button class="btn small secondary" id="spinBtn" type="button" aria-pressed="false">Slow spin: off</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="panel" id="controls" aria-label="Pattern controls">
+        <h3>Grow your pattern</h3>
+        <div class="field">
+          <label for="shapeSel">Shape</label>
+          <select id="shapeSel">
+            <option value="petal">Petal</option>
+            <option value="circle">Circle</option>
+            <option value="triangle">Triangle</option>
+            <option value="square">Square (diamond turn)</option>
+            <option value="hexagon">Hexagon</option>
+            <option value="star">Star</option>
+            <option value="leaf">Leaf</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>Colour palette</legend>
+          <div class="swatches" id="palettes" role="group" aria-label="Preset palettes"></div>
+          <p class="hint">Or mix your own below — the pattern uses all three colours in turn.</p>
+        </fieldset>
+        <div class="field color-row">
+          <div><label for="c1">Colour 1</label><input type="color" id="c1" value="#57a773"></div>
+          <div><label for="c2">Colour 2</label><input type="color" id="c2" value="#e8b34b"></div>
+          <div><label for="c3">Colour 3</label><input type="color" id="c3" value="#7db8dd"></div>
+        </div>
+        <div class="field">
+          <label for="symRange">Petals around the ring</label>
+          <div class="range-row"><input type="range" id="symRange" min="3" max="24" value="12" style="flex:1"><output id="symOut" for="symRange">12</output></div>
+        </div>
+        <div class="field">
+          <label for="ringRange">Rings</label>
+          <div class="range-row"><input type="range" id="ringRange" min="1" max="7" value="4" style="flex:1"><output id="ringOut" for="ringRange">4</output></div>
+        </div>
+        <div class="field">
+          <label for="sizeRange">Shape size</label>
+          <div class="range-row"><input type="range" id="sizeRange" min="20" max="100" value="58" style="flex:1"><output id="sizeOut" for="sizeRange">58</output></div>
+        </div>
+        <div class="field">
+          <label for="rotRange">Twist</label>
+          <div class="range-row"><input type="range" id="rotRange" min="0" max="180" value="24" style="flex:1"><output id="rotOut" for="rotRange">24°</output></div>
+        </div>
+        <div class="field">
+          <label for="bgSel">Ground</label>
+          <select id="bgSel">
+            <option value="#101c13">Deep grove (dark green)</option>
+            <option value="#f6f1e3">Morning light (pale)</option>
+            <option value="#14232e">Night pond (dark blue)</option>
+            <option value="#2b1a2e">Dusk plum</option>
+            <option value="#ffffff">Plain white</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="nameInput">Name your pattern</label>
+          <input type="text" id="nameInput" maxlength="48" placeholder="e.g. First Light Over the Ferns" autocomplete="off">
+          <p class="hint">The name travels with the file when you save it below.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- SAVE & SHARE -->
+  <section id="save" aria-labelledby="save-h">
+    <div class="sec-head">
+      <h2 id="save-h">Save &amp; share your pattern</h2>
+      <p>Three ways to keep what you made. All of them work right here on this page — pick whichever suits the moment.</p>
+    </div>
+    <div class="save-grid">
+      <div class="panel">
+        <h3>Take it with you</h3>
+        <div class="btn-row">
+          <button class="btn" id="dlPng" type="button">Download picture (PNG)</button>
+          <button class="btn secondary" id="dlJson" type="button">Download pattern file</button>
+          <button class="btn secondary" id="copyCode" type="button">Copy pattern code</button>
+        </div>
+        <p class="status" id="saveStatus" role="status" style="margin-top:12px"></p>
+        <div class="limit-note">
+          <p><strong>How saving works here:</strong> this page has no server and no accounts, so nothing is uploaded anywhere. Downloads save a real file to your own device. The pattern code is a short string of text — send it to a friend any way you like, and they can paste it below to see your exact pattern. Patterns kept in the gallery on this page last only while this tab stays open.</p>
+        </div>
+        <h3 style="margin-top:22px">Open a shared pattern</h3>
+        <div class="field">
+          <label for="loadInput">Paste a pattern code</label>
+          <textarea id="loadInput" rows="3" placeholder="Paste a code that starts with QG1…"></textarea>
+        </div>
+        <button class="btn secondary" id="loadBtn" type="button">Open this pattern</button>
+        <p class="status" id="loadStatus" role="status" style="margin-top:10px"></p>
+      </div>
+      <div class="panel">
+        <h3>Patterns from this visit</h3>
+        <button class="btn small" id="keepBtn" type="button">Keep current pattern here</button>
+        <div class="gallery" id="gallery"></div>
+        <p class="empty-note" id="galleryEmpty">Nothing kept yet. When you make one you love, press “Keep current pattern here” and a copy will sit in this gallery until you close the tab. Tap any kept pattern to bring it back to the workshop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section id="board" aria-labelledby="board-h">
+    <div class="sec-head">
+      <h2 id="board-h">The notice board</h2>
+      <p>Every grove needs a board by the gate — somewhere to pin an idea, ask for a collaborator, or leave a kind word for the next visitor.</p>
+    </div>
+    <div class="board">
+      <span class="tag">Coming in a later milestone</span>
+      <div class="board-grid">
+        <div>
+          <h3>Why there's no live board yet</h3>
+          <p>A board that everyone can read and write to needs a small backend — a place on a server where notes are stored. This first version of the Grove is a single standalone page with no server, so a real shared board isn't possible here yet, and we won't pretend otherwise.</p>
+          <p>When the Grove moves into its own repository, the board is first in line. The choices to weigh then:</p>
+          <ul>
+            <li>A simple shared board with light moderation and no accounts.</li>
+            <li>Notes hosted through the project's repository (for example, a discussion thread) so nothing new needs running.</li>
+            <li>Keeping the board read-only for visitors, with contributions arriving another way.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Draft your first note now</h3>
+          <p>Start writing it here and take the text with you — when the board opens, you'll be ready to pin it up.</p>
+          <div class="field">
+            <label for="draftName">Your name or grove name (optional)</label>
+            <input type="text" id="draftName" maxlength="48" autocomplete="off" placeholder="e.g. Aubz">
+          </div>
+          <div class="field">
+            <label for="draftText">Your note</label>
+            <textarea id="draftText" rows="5" placeholder="An idea, an offer to collaborate, a pattern you loved, a song the grove needs…"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn small" id="copyDraft" type="button">Copy draft</button>
+            <button class="btn small secondary" id="dlDraft" type="button">Download draft</button>
+          </div>
+          <p class="status" id="draftStatus" role="status" style="margin-top:10px"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" aria-labelledby="about-h">
+    <div class="sec-head">
+      <h2 id="about-h">About this first seed</h2>
+      <p>This page is milestone one: a standalone test of the Grove idea. If it feels right, the same page can move into an open-source repository and grow from there — nothing here would need to be rebuilt.</p>
+    </div>
+    <div class="about-grid">
+      <div class="panel">
+        <h3>What works right now</h3>
+        <ul>
+          <li>The welcome and mission — the Grove explains itself to a first-time visitor.</li>
+          <li>Optional generative ambience with play, pause, mute, and volume — never autoplaying.</li>
+          <li>The pattern workshop: seven shapes, five palettes plus your own colours, and live controls.</li>
+          <li>Saving and sharing by PNG download, pattern file, and a copy-and-paste pattern code.</li>
+          <li>A notice-board placeholder that says plainly what it is, with a draft box you can use today.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Decisions for next time</h3>
+        <ul>
+          <li>Does the Grove live as a standalone page, a repository, or both?</li>
+          <li>Which board option above fits the community best?</li>
+          <li>Real music: any tracks added later need their licensing confirmed first — code here is GPL-3.0, but music and artwork need their own clearance.</li>
+          <li>Ideas waiting in the shade: rotating greeters, more sound experiences, and community-led changes to the grove itself.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Quantum Grove — an open-source creative space. Code: GPL-3.0. Music on this page is generated in your browser; no recordings are included.</span>
+    <span>Milestone 1 · Standalone test page</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- Pattern workshop ---------- */
+  var canvas = document.getElementById('stage');
+  var ctx = canvas.getContext('2d');
+  var state = { shape:'petal', colors:['#57a773','#e8b34b','#7db8dd'], symmetry:12, rings:4, size:58, twist:24, bg:'#101c13', name:'' };
+  var spin = false, spinAngle = 0, rafId = null;
+
+  var palettes = [
+    {name:'Grove', colors:['#57a773','#e8b34b','#7db8dd']},
+    {name:'Sunrise', colors:['#e2703a','#f2b138','#c94f6d']},
+    {name:'Pond', colors:['#2e86ab','#7fc8a9','#f6f7eb']},
+    {name:'Berry dusk', colors:['#8e4585','#e39aa6','#5b5ea6']},
+    {name:'Ember', colors:['#d1495b','#eda83a','#30638e']}
+  ];
+  var palWrap = document.getElementById('palettes');
+  palettes.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.type='button'; b.className='swatch'; b.title=p.name; b.setAttribute('aria-label','Palette: '+p.name);
+    b.setAttribute('aria-pressed', i===0 ? 'true':'false');
+    b.style.background = 'conic-gradient('+p.colors[0]+' 0 33%, '+p.colors[1]+' 33% 66%, '+p.colors[2]+' 66% 100%)';
+    b.addEventListener('click', function(){
+      state.colors = p.colors.slice();
+      syncColorInputs();
+      palWrap.querySelectorAll('.swatch').forEach(function(s){ s.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+      draw();
+    });
+    palWrap.appendChild(b);
+  });
+
+  function drawShape(kind, s){
+    ctx.beginPath();
+    switch(kind){
+      case 'circle': ctx.arc(0,0,s,s,0,Math.PI*2); break;
+      case 'triangle': ctx.moveTo(0,-s); ctx.lineTo(s*0.9,s*0.7); ctx.lineTo(-s*0.9,s*0.7); ctx.closePath(); break;
+      case 'square': ctx.rect(-s*0.75,-s*0.75,s*1.5,s*1.5); break;
+      case 'hexagon':
+        for(var i=0;i<6;i++){ var a=Math.PI/3*i; var x=Math.cos(a)*s, y=Math.sin(a)*s; i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+        ctx.closePath(); break;
+      case 'star':
+        for(var j=0;j<10;j++){ var r=j%2===0?s:s*0.45; var a2=Math.PI/5*j-Math.PI/2; var x2=Math.cos(a2)*r, y2=Math.sin(a2)*r; j===0?ctx.moveTo(x2,y2):ctx.lineTo(x2,y2); }
+        ctx.closePath(); break;
+      case 'leaf':
+        ctx.moveTo(0,-s); ctx.quadraticCurveTo(s*0.85,0,0,s); ctx.quadraticCurveTo(-s*0.85,0,0,-s); break;
+      case 'petal':
+      default:
+        ctx.moveTo(0,-s); ctx.bezierCurveTo(s*0.7,-s*0.4,s*0.55,s*0.5,0,s); ctx.bezierCurveTo(-s*0.55,s*0.5,-s*0.7,-s*0.4,0,-s); break;
+    }
+    ctx.fill();
+  }
+
+  function draw(){
+    var W = canvas.width, C = W/2;
+    ctx.fillStyle = state.bg; ctx.fillRect(0,0,W,W);
+    var maxR = C*0.92;
+    for(var ring=state.rings; ring>=1; ring--){
+      var radius = maxR * ring/state.rings;
+      var size = (state.size/100) * (maxR/state.rings) * 0.95;
+      var twist = (state.twist * Math.PI/180) * (ring-1);
+      ctx.fillStyle = state.colors[(ring-1) % 3];
+      ctx.globalAlpha = ring===state.rings ? 0.92 : 0.97;
+      for(var i=0;i<state.symmetry;i++){
+        var a = (Math.PI*2/state.symmetry)*i + twist + spinAngle;
+        var x = C + Math.cos(a)*radius*0.82, y = C + Math.sin(a)*radius*0.82;
+        ctx.save(); ctx.translate(x,y); ctx.rotate(a + Math.PI/2);
+        drawShape(state.shape, Math.max(6,size));
+        ctx.restore();
+      }
+    }
+    /* centre */
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = state.colors[1];
+    ctx.save(); ctx.translate(C,C); ctx.rotate(spinAngle);
+    drawShape(state.shape, Math.max(8,(state.size/100)*42));
+    ctx.restore();
+    var desc = document.getElementById('patternDesc');
+    var shapeName = document.getElementById('shapeSel').selectedOptions[0].textContent;
+    desc.textContent = shapeName + ' pattern — ' + state.symmetry + ' around the ring, ' + state.rings + (state.rings===1?' ring.':' rings.');
+  }
+
+  function spinLoop(){
+    if(!spin) return;
+    spinAngle += 0.0022;
+    draw();
+    rafId = requestAnimationFrame(spinLoop);
+  }
+
+  function syncColorInputs(){
+    document.getElementById('c1').value = state.colors[0];
+    document.getElementById('c2').value = state.colors[1];
+    document.getElementById('c3').value = state.colors[2];
+  }
+  function syncControls(){
+    document.getElementById('shapeSel').value = state.shape;
+    document.getElementById('symRange').value = state.symmetry; document.getElementById('symOut').textContent = state.symmetry;
+    document.getElementById('ringRange').value = state.rings; document.getElementById('ringOut').textContent = state.rings;
+    document.getElementById('sizeRange').value = state.size; document.getElementById('sizeOut').textContent = state.size;
+    document.getElementById('rotRange').value = state.twist; document.getElementById('rotOut').textContent = state.twist + '°';
+    document.getElementById('bgSel').value = state.bg;
+    document.getElementById('nameInput').value = state.name || '';
+    syncColorInputs();
+  }
+
+  document.getElementById('shapeSel').addEventListener('change', function(e){ state.shape=e.target.value; draw(); });
+  ['c1','c2','c3'].forEach(function(id, idx){
+    document.getElementById(id).addEventListener('input', function(e){
+      state.colors[idx]=e.target.value;
+      palWrap.querySelectorAll('.swatch').forEach(function(s){ s.setAttribute('aria-pressed','false'); });
+      draw();
+    });
+  });
+  function bindRange(id, outId, key, suffix){
+    document.getElementById(id).addEventListener('input', function(e){
+      state[key]=parseInt(e.target.value,10);
+      document.getElementById(outId).textContent = e.target.value + (suffix||'');
+      draw();
+    });
+  }
+  bindRange('symRange','symOut','symmetry');
+  bindRange('ringRange','ringOut','rings');
+  bindRange('sizeRange','sizeOut','size');
+  bindRange('rotRange','rotOut','twist','°');
+  document.getElementById('bgSel').addEventListener('change', function(e){ state.bg=e.target.value; draw(); });
+  document.getElementById('nameInput').addEventListener('input', function(e){ state.name=e.target.value; });
+
+  document.getElementById('randomBtn').addEventListener('click', function(){
+    var shapes=['petal','circle','triangle','square','hexagon','star','leaf'];
+    var p = palettes[Math.floor(Math.random()*palettes.length)];
+    state.shape = shapes[Math.floor(Math.random()*shapes.length)];
+    state.colors = p.colors.slice();
+    state.symmetry = 3 + Math.floor(Math.random()*16);
+    state.rings = 2 + Math.floor(Math.random()*5);
+    state.size = 30 + Math.floor(Math.random()*65);
+    state.twist = Math.floor(Math.random()*180);
+    syncControls(); draw();
+  });
+  var spinBtn = document.getElementById('spinBtn');
+  spinBtn.addEventListener('click', function(){
+    spin = !spin;
+    spinBtn.textContent = spin ? 'Slow spin: on' : 'Slow spin: off';
+    spinBtn.setAttribute('aria-pressed', spin?'true':'false');
+    if(spin){ spinLoop(); } else if(rafId){ cancelAnimationFrame(rafId); }
+  });
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    spinBtn.disabled = true; spinBtn.textContent = 'Slow spin: off (reduced motion)';
+  }
+
+  /* ---------- Save & share ---------- */
+  function fileBase(){ return (state.name||'quantum-grove-pattern').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'quantum-grove-pattern'; }
+  function setSave(msg){ document.getElementById('saveStatus').textContent = msg; }
+  function download(href, name){ var a=document.createElement('a'); a.href=href; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+
+  document.getElementById('dlPng').addEventListener('click', function(){
+    download(canvas.toDataURL('image/png'), fileBase()+'.png');
+    setSave('Picture downloaded — check your downloads folder for '+fileBase()+'.png.');
+  });
+  document.getElementById('dlJson').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify({app:'Quantum Grove', version:1, pattern:state}, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    download(url, fileBase()+'.json');
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    setSave('Pattern file downloaded. Anyone with Quantum Grove can rebuild your pattern from it.');
+  });
+  function encodeState(){
+    var json = JSON.stringify(state);
+    return 'QG1.' + btoa(unescape(encodeURIComponent(json)));
+  }
+  function decodeState(code){
+    code = code.trim();
+    if(code.indexOf('QG1.')!==0) throw new Error('bad prefix');
+    var obj = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
+    return obj;
+  }
+  document.getElementById('copyCode').addEventListener('click', function(){
+    var code = encodeState();
+    function done(){ setSave('Pattern code copied. Send it to a friend — they paste it under “Open a shared pattern”.'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done, function(){ fallbackCopy(code); done(); });
+    } else { fallbackCopy(code); done(); }
+  });
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove();
+  }
+  document.getElementById('loadBtn').addEventListener('click', function(){
+    var ls = document.getElementById('loadStatus');
+    try{
+      var s = decodeState(document.getElementById('loadInput').value);
+      if(!s || !s.shape || !s.colors) throw new Error('incomplete');
+      state = { shape:String(s.shape), colors:[String(s.colors[0]),String(s.colors[1]),String(s.colors[2])],
+        symmetry:+s.symmetry||12, rings:+s.rings||4, size:+s.size||58, twist:+s.twist||0, bg:String(s.bg||'#101c13'), name:String(s.name||'') };
+      syncControls(); draw();
+      ls.textContent = 'Pattern opened' + (state.name ? ' — “'+state.name+'”.' : '.') + ' It is now live in the workshop above.';
+      document.getElementById('workshop').scrollIntoView({behavior:'smooth'});
+    }catch(e){
+      ls.textContent = 'That code didn\'t open. Check you pasted the whole code, starting with QG1.';
+    }
+  });
+
+  /* Gallery (this visit only, in memory) */
+  var kept = [];
+  var galleryEl = document.getElementById('gallery');
+  document.getElementById('keepBtn').addEventListener('click', function(){
+    var snapshot = JSON.parse(JSON.stringify(state));
+    kept.push({state:snapshot, thumb:canvas.toDataURL('image/png')});
+    renderGallery();
+    setSave('Kept “'+(snapshot.name||'Untitled pattern')+'” in this visit\'s gallery below.');
+  });
+  function renderGallery(){
+    galleryEl.innerHTML='';
+    document.getElementById('galleryEmpty').style.display = kept.length ? 'none':'block';
+    kept.forEach(function(item, idx){
+      var fig=document.createElement('figure');
+      var btn=document.createElement('button'); btn.type='button';
+      btn.setAttribute('aria-label','Bring back pattern '+(item.state.name||('number '+(idx+1))));
+      var img=document.createElement('img'); img.src=item.thumb; img.alt='';
+      btn.appendChild(img);
+      btn.addEventListener('click', function(){
+        state = JSON.parse(JSON.stringify(item.state));
+        syncControls(); draw();
+        document.getElementById('workshop').scrollIntoView({behavior:'smooth'});
+      });
+      var cap=document.createElement('figcaption'); cap.textContent = item.state.name || ('Pattern '+(idx+1));
+      fig.appendChild(btn); fig.appendChild(cap);
+      galleryEl.appendChild(fig);
+    });
+  }
+
+  /* ---------- Board draft ---------- */
+  function draftText(){
+    var n=document.getElementById('draftName').value.trim();
+    var t=document.getElementById('draftText').value.trim();
+    return (n?('From: '+n+'\n\n'):'') + t;
+  }
+  document.getElementById('copyDraft').addEventListener('click', function(){
+    var ds=document.getElementById('draftStatus');
+    if(!document.getElementById('draftText').value.trim()){ ds.textContent='Write a note first, then copy it.'; return; }
+    var text=draftText();
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ ds.textContent='Draft copied — paste it anywhere to keep it safe.'; }); }
+    else { fallbackCopy(text); ds.textContent='Draft copied — paste it anywhere to keep it safe.'; }
+  });
+  document.getElementById('dlDraft').addEventListener('click', function(){
+    var ds=document.getElementById('draftStatus');
+    if(!document.getElementById('draftText').value.trim()){ ds.textContent='Write a note first, then download it.'; return; }
+    var blob=new Blob([draftText()],{type:'text/plain'});
+    var url=URL.createObjectURL(blob); download(url,'quantum-grove-note.txt');
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    ds.textContent='Draft downloaded as quantum-grove-note.txt.';
+  });
+
+  /* ---------- Generative ambience (Web Audio, no autoplay) ---------- */
+  var audioCtx=null, masterGain=null, nodes=[], playing=false, muted=false;
+  var musicStatus=document.getElementById('musicStatus');
+  function buildAudio(){
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0;
+    var filter = audioCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=900; filter.Q.value=0.4;
+    masterGain.connect(filter); filter.connect(audioCtx.destination);
+    /* Calm chord: C3, G3, E4, B4, D5 — soft sines + one triangle */
+    var freqs=[130.81,196.00,329.63,493.88,587.33];
+    freqs.forEach(function(f,i){
+      var o=audioCtx.createOscillator(); o.type= i<2?'sine':'triangle'; o.frequency.value=f;
+      var g=audioCtx.createGain(); g.gain.value= i<2?0.16:0.055;
+      var lfo=audioCtx.createOscillator(); lfo.frequency.value=0.05+i*0.037;
+      var lfoGain=audioCtx.createGain(); lfoGain.gain.value=g.gain.value*0.55;
+      lfo.connect(lfoGain); lfoGain.connect(g.gain);
+      o.connect(g); g.connect(masterGain);
+      o.start(); lfo.start();
+      nodes.push(o,lfo);
+    });
+    /* Slow high sparkle, very quiet */
+    var sparkle=audioCtx.createOscillator(); sparkle.type='sine'; sparkle.frequency.value=1046.5;
+    var sg=audioCtx.createGain(); sg.gain.value=0.012;
+    var slfo=audioCtx.createOscillator(); slfo.frequency.value=0.11;
+    var slfoG=audioCtx.createGain(); slfoG.gain.value=0.011;
+    slfo.connect(slfoG); slfoG.connect(sg.gain);
+    sparkle.connect(sg); sg.connect(masterGain); sparkle.start(); slfo.start();
+    nodes.push(sparkle,slfo);
+  }
+  function targetVolume(){
+    if(muted) return 0;
+    return (document.getElementById('volSlider').value/100)*0.5;
+  }
+  var playBtn=document.getElementById('playBtn');
+  playBtn.addEventListener('click', function(){
+    if(!audioCtx) buildAudio();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    playing=!playing;
+    var now=audioCtx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+    masterGain.gain.linearRampToValueAtTime(playing?targetVolume():0, now+(playing?2.2:0.6));
+    playBtn.setAttribute('aria-pressed', playing?'true':'false');
+    playBtn.setAttribute('aria-label', playing?'Pause grove ambience':'Play grove ambience');
+    document.getElementById('playIcon').style.display = playing?'none':'block';
+    document.getElementById('pauseIcon').style.display = playing?'block':'none';
+    musicStatus.textContent = playing ? 'Playing — a soft generative soundscape, made live in your browser.' : 'Paused. Press play to bring the sound back.';
+  });
+  var muteBtn=document.getElementById('muteBtn');
+  muteBtn.addEventListener('click', function(){
+    muted=!muted;
+    muteBtn.setAttribute('aria-pressed', muted?'true':'false');
+    muteBtn.setAttribute('aria-label', muted?'Unmute ambience':'Mute ambience');
+    document.getElementById('volIcon').style.display = muted?'none':'block';
+    document.getElementById('muteIcon').style.display = muted?'block':'none';
+    if(audioCtx && playing){
+      var now=audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(targetVolume(), now+0.3);
+    }
+    musicStatus.textContent = muted ? 'Muted.' : (playing ? 'Playing — a soft generative soundscape.' : 'Sound is off. Press play whenever you\'re ready.');
+  });
+  document.getElementById('volSlider').addEventListener('input', function(){
+    if(audioCtx && playing && !muted){
+      masterGain.gain.setTargetAtTime(targetVolume(), audioCtx.currentTime, 0.1);
+    }
+  });
+
+  syncControls();
+  draw();
+})();
+</script>
+</body>
+</html>
